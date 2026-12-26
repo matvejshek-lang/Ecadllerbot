@@ -13,6 +13,7 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 MAX_SIZE = 2000 * 1024 * 1024  # около 2 ГБ
 
 links = {}
+queue = asyncio.Semaphore(2)  # не больше двух загрузок сразу
 
 
 def download(url: str, kind: str, folder: str) -> Path:
@@ -77,7 +78,8 @@ async def main():
         await event.edit("⏳ Скачиваю... Большие файлы идут долго.")
         with tempfile.TemporaryDirectory() as folder:
             try:
-                path = await asyncio.to_thread(download, url, event.data.decode(), folder)
+                async with queue:
+                    path = await asyncio.to_thread(download, url, event.data.decode(), folder)
                 await event.edit("📤 Отправляю...")
                 await client.send_file(event.chat_id, path, supports_streaming=True)
                 await event.edit("✅ Готово")
