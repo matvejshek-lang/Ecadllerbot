@@ -30,6 +30,13 @@ def download(url: str, kind: str, folder: str) -> Path:
         "max_filesize": MAX_SIZE,
         "quiet": True,
     }
+    
+    cookies = os.getenv("YT_COOKIES")
+    if cookies:
+        cookie_file = Path(folder) / "cookies.txt"
+        cookie_file.write_text(cookies, encoding="utf-8")
+        options["cookiefile"] = str(cookie_file)
+        
     with yt_dlp.YoutubeDL(options) as ydl:
         info = ydl.extract_info(url, download=True)
 
