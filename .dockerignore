@@ -1,0 +1,4 @@
+bot.session*
+__pycache__
+.env
+.git
